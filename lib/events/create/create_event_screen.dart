@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:gatherings/models/tech_event.dart';
-import 'package:gatherings/services/auth_service.dart';
-import 'package:gatherings/services/event_service.dart';
-import 'package:gatherings/screens/auth_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gatherings/app/models/models.dart';
+import 'package:gatherings/auth/service/auth_service.dart';
+import 'package:gatherings/events/service/event_service.dart';
 
 class CreateEventScreen extends StatefulWidget {
   const CreateEventScreen({super.key});
@@ -18,9 +18,9 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   final _locationController = TextEditingController();
   final _ticketingUrlController = TextEditingController();
   final _tagsController = TextEditingController();
-  
+
   DateTime _selectedDate = DateTime.now().add(const Duration(days: 7));
-  String _selectedPlatform = Platform.eventbrite.displayName;
+  EventPlatform _selectedPlatform = EventPlatform.eventbrite;
   bool _hasCallForPapers = false;
   DateTime? _cfpDeadline;
   bool _isSubmitting = false;
@@ -64,6 +64,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   }
 
   Future<void> _submitEvent() async {
+    final service = context.read<EventService>();
     if (!_formKey.currentState!.validate()) return;
 
     setState(() {
@@ -91,30 +92,29 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
             .toList(),
       );
 
-      await EventService.addEvent(event);
+      await service.addEvent(event);
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Event created successfully!')),
-        );
-        
-        // Clear form
-        _formKey.currentState!.reset();
-        _titleController.clear();
-        _descriptionController.clear();
-        _locationController.clear();
-        _ticketingUrlController.clear();
-        _tagsController.clear();
-        setState(() {
-          _selectedDate = DateTime.now().add(const Duration(days: 7));
-          _hasCallForPapers = false;
-          _cfpDeadline = null;
-        });
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Event created successfully!')),
+      );
+
+      // Clear form
+      _formKey.currentState!.reset();
+      _titleController.clear();
+      _descriptionController.clear();
+      _locationController.clear();
+      _ticketingUrlController.clear();
+      _tagsController.clear();
+      setState(() {
+        _selectedDate = DateTime.now().add(const Duration(days: 7));
+        _hasCallForPapers = false;
+        _cfpDeadline = null;
+      });
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to create event. Please try again.')),
+          const SnackBar(
+              content: Text('Failed to create event. Please try again.')),
         );
       }
     } finally {
@@ -126,10 +126,6 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!AuthService.isSignedIn) {
-      return const AuthScreen();
-    }
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Create Event'),
@@ -174,7 +170,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              
+
               // Title
               TextFormField(
                 controller: _titleController,
@@ -190,7 +186,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 },
               ),
               const SizedBox(height: 16),
-              
+
               // Description
               TextFormField(
                 controller: _descriptionController,
@@ -207,7 +203,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 },
               ),
               const SizedBox(height: 16),
-              
+
               // Date
               InkWell(
                 onTap: _selectDate,
@@ -223,7 +219,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               // Location
               TextFormField(
                 controller: _locationController,
@@ -239,17 +235,17 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 },
               ),
               const SizedBox(height: 16),
-              
+
               // Platform
-              DropdownButtonFormField<String>(
+              DropdownButtonFormField<EventPlatform>(
                 value: _selectedPlatform,
                 decoration: const InputDecoration(
                   labelText: 'Ticketing Platform',
                   border: OutlineInputBorder(),
                 ),
-                items: Platform.values
+                items: EventPlatform.values
                     .map((platform) => DropdownMenuItem(
-                          value: platform.displayName,
+                          value: platform,
                           child: Text(platform.displayName),
                         ))
                     .toList(),
@@ -260,7 +256,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 },
               ),
               const SizedBox(height: 16),
-              
+
               // Ticketing URL
               TextFormField(
                 controller: _ticketingUrlController,
@@ -276,7 +272,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 },
               ),
               const SizedBox(height: 16),
-              
+
               // Call for Papers
               CheckboxListTile(
                 title: const Text('Has Call for Papers'),
@@ -284,13 +280,13 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 onChanged: (value) {
                   setState(() {
                     _hasCallForPapers = value!;
-                    if (!_hasCallForPapers) {
+                    if (!value) {
                       _cfpDeadline = null;
                     }
                   });
                 },
               ),
-              
+
               if (_hasCallForPapers) ...[
                 const SizedBox(height: 16),
                 InkWell(
@@ -310,7 +306,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 ),
               ],
               const SizedBox(height: 16),
-              
+
               // Tags
               TextFormField(
                 controller: _tagsController,
@@ -321,7 +317,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 ),
               ),
               const SizedBox(height: 32),
-              
+
               // Submit button
               SizedBox(
                 width: double.infinity,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gatherings/services/auth_service.dart';
+import 'package:gatherings/auth/service/auth_service.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -80,7 +80,8 @@ class _AuthScreenState extends State<AuthScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.login),
-                label: Text(_isSigningIn ? 'Signing in...' : 'Sign in with Google'),
+                label: Text(
+                    _isSigningIn ? 'Signing in...' : 'Sign in with Google'),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
@@ -103,8 +104,8 @@ class _AuthScreenState extends State<AuthScreen> {
                   Text(
                     'You can browse events without signing in, but authentication is required to create new events.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                     textAlign: TextAlign.center,
                   ),
                 ],

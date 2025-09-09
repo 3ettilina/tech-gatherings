@@ -1,3 +1,4 @@
+/***
 import 'package:flutter/material.dart';
 import 'package:gatherings/models/event_filter.dart';
 import 'package:gatherings/models/tech_event.dart';
@@ -98,7 +99,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          
+
           // Header
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -116,9 +117,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               ],
             ),
           ),
-          
+
           const Divider(),
-          
+
           // Filter options
           Flexible(
             child: SingleChildScrollView(
@@ -144,9 +145,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                         child: Text('All platforms'),
                       ),
                       ...Platform.values.map((platform) => DropdownMenuItem(
-                        value: platform.displayName,
-                        child: Text(platform.displayName),
-                      )),
+                            value: platform.displayName,
+                            child: Text(platform.displayName),
+                          )),
                     ],
                     onChanged: (value) {
                       setState(() {
@@ -155,7 +156,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     },
                   ),
                   const SizedBox(height: 24),
-                  
+
                   // Call for Papers filter
                   Text(
                     'Call for Papers',
@@ -197,7 +198,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  
+
                   // Date range filter
                   Text(
                     'Date Range',
@@ -247,7 +248,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               ),
             ),
           ),
-          
+
           // Apply button
           Padding(
             padding: const EdgeInsets.all(24),
@@ -264,3 +265,4 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     );
   }
 }
+**/

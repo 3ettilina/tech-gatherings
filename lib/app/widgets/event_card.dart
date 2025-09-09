@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:gatherings/app/models/models.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:gatherings/models/tech_event.dart';
 
 class EventCard extends StatelessWidget {
-  final TechEvent event;
-
   const EventCard({
     super.key,
     required this.event,
   });
+
+  final TechEvent event;
 
   Future<void> _launchUrl() async {
     final uri = Uri.parse(event.ticketingUrl);
@@ -27,18 +27,19 @@ class EventCard extends StatelessWidget {
     final daysDifference = event.date.difference(now).inDays;
 
     return Card(
-      elevation: 2,
+      elevation: 1,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Header with title and CFP badge
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
@@ -57,10 +58,12 @@ class EventCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (event.hasCallForPapers && 
-                    (event.cfpDeadline == null || event.cfpDeadline!.isAfter(now)))
+                if (event.hasCallForPapers &&
+                    (event.cfpDeadline == null ||
+                        event.cfpDeadline!.isAfter(now)))
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: theme.colorScheme.tertiary,
                       borderRadius: BorderRadius.circular(12),
@@ -75,7 +78,7 @@ class EventCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            
+
             // Description
             Text(
               event.description,
@@ -84,7 +87,7 @@ class EventCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 12),
-            
+
             // Date and location
             Row(
               children: [
@@ -106,9 +109,8 @@ class EventCard extends StatelessWidget {
                     color: isToday || daysDifference == 1
                         ? theme.colorScheme.primary
                         : theme.colorScheme.onSurfaceVariant,
-                    fontWeight: isToday || daysDifference == 1
-                        ? FontWeight.w600
-                        : null,
+                    fontWeight:
+                        isToday || daysDifference == 1 ? FontWeight.w600 : null,
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -129,7 +131,7 @@ class EventCard extends StatelessWidget {
                 ),
               ],
             ),
-            
+
             if (event.hasCallForPapers && event.cfpDeadline != null) ...[
               const SizedBox(height: 8),
               Row(
@@ -149,60 +151,60 @@ class EventCard extends StatelessWidget {
                 ],
               ),
             ],
-            
+
             // Tags
             if (event.tags.isNotEmpty) ...[
               const SizedBox(height: 12),
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
-                children: event.tags.take(3).map((tag) => Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    tag,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSecondaryContainer,
-                    ),
-                  ),
-                )).toList(),
+                children: event.tags
+                    .map((tag) => Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.secondaryContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            tag,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSecondaryContainer,
+                            ),
+                          ),
+                        ))
+                    .toList(),
               ),
             ],
-            
+
             const SizedBox(height: 16),
-            
+
             // Platform and action button
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.confirmation_number,
-                      size: 16,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      event.platform,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                Icon(
+                  Icons.confirmation_number,
+                  size: 16,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
-                ElevatedButton.icon(
-                  onPressed: _launchUrl,
-                  icon: const Icon(Icons.open_in_new, size: 16),
-                  label: const Text('Register'),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                const SizedBox(width: 4),
+                Text(
+                  event.platform.displayName,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 4),
+            ElevatedButton.icon(
+              onPressed: _launchUrl,
+              icon: const Icon(Icons.open_in_new, size: 16),
+              label: const Text('Register'),
+              style: ElevatedButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              ),
             ),
           ],
         ),

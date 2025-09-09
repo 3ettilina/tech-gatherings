@@ -5,6 +5,7 @@ version: 1.0.0
 
 environment:
   sdk: ^3.6.0
+  flutter: 3.32.4
 
 dependencies:
   flutter:
@@ -16,8 +17,8 @@ dependencies:
   url_launcher: ^6.0.0
   shared_preferences: ^2.0.0
   flutter_bloc: ^9.1.1
-  shadcn_ui: ^0.30.0
   google_maps_flutter: ^2.13.1
+  equatable: ^2.0.7
 
 dev_dependencies:
   flutter_test:
